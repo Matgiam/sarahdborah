@@ -1,0 +1,123 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import { isLocale, type Locale } from "@/lib/i18n";
+import { getSiteContent } from "@/lib/cms";
+import { pageMetadata } from "@/lib/seo";
+import { contactSchema, breadcrumbSchema } from "@/lib/schema";
+import JsonLd from "@/components/seo/JsonLd";
+
+import Reveal from "@/components/motion/Reveal";
+import ParallaxImage from "@/components/motion/Parallax";
+import { PageHeader, SectionHeading } from "@/components/site/Section";
+import ContactForm from "@/components/contact/ContactForm";
+
+type Props = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const content = await getSiteContent();
+  return pageMetadata(lang, "contact", content.dict[lang]);
+}
+
+export default async function ContactPage({ params }: Props) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+
+  const locale = lang as Locale;
+  const content = await getSiteContent();
+  const dict = content.dict[locale];
+  const { artist, images } = content;
+
+  const cards = [
+    {
+      label: dict.contact.booking,
+      body: dict.contact.bookingBody,
+      email: artist.emails.booking,
+    },
+    {
+      label: dict.contact.management,
+      body: dict.contact.managementBody,
+      email: artist.emails.management,
+    },
+    {
+      label: dict.contact.press,
+      body: dict.contact.pressBody,
+      email: artist.emails.press,
+    },
+  ];
+
+  return (
+    <>
+      <JsonLd
+        nodes={[
+          contactSchema(locale, content),
+          breadcrumbSchema(locale, "contact", dict.nav.contact, content),
+        ]}
+      />
+
+      {/* <PageHeader eyebrow={dict.contact.eyebrow} title={dict.contact.title} subtitle={dict.contact.subtitle} /> */}
+
+      {/* ---- Addresses ----------------------------------------------- */}
+      {/* <section className="shell pb-24 sm:pb-32">
+        <Reveal as="div" stagger={0.1} y={34} className="grid gap-6 md:grid-cols-3">
+          {cards.map((card) => (
+            <a
+              key={card.email}
+              href={`mailto:${card.email}`}
+              className="group grain relative flex flex-col justify-between overflow-hidden rounded-[0.3rem] border border-ink/10 bg-cream-2 p-7 transition-colors duration-500 hover:border-terracotta/40 sm:p-8"
+            >
+              <div>
+                <p className="eyebrow">{card.label}</p>
+                <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-2">{card.body}</p>
+              </div>
+              <p className="font-display mt-8 text-lg break-all text-ink transition-colors duration-500 group-hover:text-terracotta">{card.email}</p>
+            </a>
+          ))}
+        </Reveal>
+      </section> */}
+
+      {/* ---- Form + photo -------------------------------------------- */}
+      <section className="grain bg-cream-2 py-24 sm:py-32">
+        <div className="shell grid gap-14 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-7">
+            <SectionHeading eyebrow={dict.contact.eyebrow} title={dict.contact.form.title} />
+            <Reveal delay={0.12}>
+              <p className="mt-5 max-w-md text-[0.95rem] leading-relaxed text-ink-3">{dict.contact.form.body}</p>
+            </Reveal>
+            <Reveal delay={0.2} className="mt-10">
+              <ContactForm dict={dict} artist={artist} />
+            </Reveal>
+          </div>
+
+          <div className="lg:col-span-5">
+            <Reveal delay={0.15}>
+              <ParallaxImage
+                src={images.contact.src}
+                alt={images.contact.alt[locale]}
+                width={images.contact.width}
+                height={images.contact.height}
+                className="aspect-square w-full rounded-[0.25rem] ring-1 ring-ink/8 lg:sticky lg:top-32"
+                sizes="(max-width: 1024px) 100vw, 40vw"
+              />
+            </Reveal>
+
+            <Reveal delay={0.25} className="mt-10">
+              <p className="eyebrow">{dict.contact.followEyebrow}</p>
+              <ul className="mt-4 space-y-2">
+                {artist.social.map((s) => (
+                  <li key={s.label}>
+                    <a href={s.href} target="_blank" rel="noopener noreferrer" className="link-underline text-[1.0625rem] text-ink-2">
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

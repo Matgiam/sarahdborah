@@ -1,0 +1,201 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Sarah Dborah — "Light & Luminous"
+   Cream paper, warm gold, terracotta and a rose lifted from the
+   paint-splattered press portrait. Airy, gospel-bright, soulful.
+-------------------------------------------------------------------*/
+
+@theme {
+  /* Surfaces */
+  --color-cream: #fbf6ec;
+  --color-cream-2: #f5ecdd;
+  --color-cream-3: #ecdcc4;
+  --color-paper: #fffdf8;
+
+  /* Ink */
+  --color-ink: #1e1611;
+  --color-ink-2: #4d3d31;
+  --color-ink-3: #8a7563;
+
+  /* Accents */
+  --color-gold: #c1852a;
+  --color-gold-2: #e9b44c;
+  --color-terracotta: #bd5334;
+  --color-rose: #cf5f88;
+  --color-clay: #a9573f;
+
+  /* Type */
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  /* Motion */
+  --ease-soul: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Rhythm */
+  --spacing-gutter: clamp(1.25rem, 5vw, 5rem);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Lenis drives scrolling; native smooth-scroll would fight it. */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--color-gold-2);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-terracotta);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* Section shell with a consistent gutter and max measure */
+  .shell {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+
+  /* Small uppercase label used above section titles */
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-clay);
+  }
+
+  /* Fluid display sizes */
+  .display-xl {
+    font-size: clamp(3rem, 13vw, 12rem);
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+  }
+  .display-l {
+    font-size: clamp(2.25rem, 6.5vw, 5.25rem);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+  .display-m {
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+
+  /* Paper grain — sits above surfaces, below content */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+  }
+
+  /* Warm gradient text used for accent words */
+  .ink-warm {
+    background: linear-gradient(
+      100deg,
+      var(--color-terracotta) 0%,
+      var(--color-gold) 45%,
+      var(--color-rose) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Thin rule that matches the paper palette */
+  .rule {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-cream-3) 12%,
+      var(--color-cream-3) 88%,
+      transparent
+    );
+  }
+}
+
+@layer utilities {
+  /* Hidden start state for GSAP-driven reveals. A <noscript> override in
+     the layout puts it back for visitors without JavaScript. */
+  [data-reveal] {
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    transition: background-size 0.45s var(--ease-soul);
+  }
+  .link-underline:hover {
+    background-size: 100% 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
