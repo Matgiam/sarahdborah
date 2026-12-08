@@ -137,6 +137,11 @@ const fr = {
     pressBody: "Interviews, médias, demandes d'information.",
     followEyebrow: "Réseaux",
     followTitle: "La suivre.",
+    donation: {
+      title: "Soutenir le ministère",
+      body: "Aidez-moi à faire grandir ce ministère de louange et à partager l'amour de Dieu à travers la musique.",
+      action: "Faire un don",
+    },
     form: {
       title: "Envoyez un message",
       body: "Ce formulaire ouvre votre logiciel de messagerie avec le message déjà rédigé.",
@@ -333,6 +338,11 @@ const en: Dictionary = {
     pressBody: "Interviews, media, information requests.",
     followEyebrow: "Social",
     followTitle: "Follow her.",
+    donation: {
+      title: "Support the ministry",
+      body: "Help me grow this worship ministry and share God's love through music.",
+      action: "Make a donation",
+    },
     form: {
       title: "Send a message",
       body: "This form opens your email client with the message already written.",

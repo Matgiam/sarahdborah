@@ -305,9 +305,17 @@ export async function saveArtist(input: unknown): Promise<ActionResult> {
     const booking = text(emailsRaw.booking).trim();
     const management = text(emailsRaw.management).trim() || booking;
     const press = text(emailsRaw.press).trim() || booking;
+    const donationInput = text(raw.donationUrl).trim();
+    const donationUrl = safeHref(donationInput, false);
 
     if (!booking.includes("@")) {
       return { ok: false, error: "L'email de booking est invalide." };
+    }
+    if (donationInput && !/^https:\/\//i.test(donationUrl)) {
+      return {
+        ok: false,
+        error: "Le lien de don doit être une URL HTTPS valide.",
+      };
     }
 
     const social = list(raw.social)
@@ -331,6 +339,7 @@ export async function saveArtist(input: unknown): Promise<ActionResult> {
       social,
       spotifyArtistId: text(raw.spotifyArtistId).trim(),
       spotifyEmbed: safeHref(text(raw.spotifyEmbed)),
+      donationUrl,
     };
 
     const userId = await adminUserId();

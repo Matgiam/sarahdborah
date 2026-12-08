@@ -134,6 +134,43 @@ export default async function ContactPage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      <section className="shell py-16 sm:py-24">
+        <Reveal>
+          <div className="grain relative isolate overflow-hidden rounded-[0.3rem] bg-ink px-7 py-9 text-cream sm:px-12 sm:py-14">
+            <div className="relative mx-auto max-w-3xl text-center">
+              <EditableText
+                path={["dict", locale, "contact", "donation", "title"]}
+                value={dict.contact.donation.title}
+                as="h2"
+                className="font-display text-3xl leading-tight text-cream sm:text-5xl"
+                label="Soutenir le ministère"
+              />
+              <EditableText
+                path={["dict", locale, "contact", "donation", "body"]}
+                value={dict.contact.donation.body}
+                as="p"
+                className="mx-auto mt-4 max-w-l text-base leading-relaxed text-cream/75"
+                label="Texte — Soutenir le ministère"
+              />
+              {artist.donationUrl ? (
+                <a
+                  href={artist.donationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-flex items-center justify-center rounded-full border border-gold-2 bg-gold-2 px-7 py-2.5 text-xl font-semibold text-ink transition-colors hover:border-gold hover:bg-gold sm:text-3xl"
+                >
+                  <EditableText
+                    path={["dict", locale, "contact", "donation", "action"]}
+                    value={dict.contact.donation.action}
+                    label="Faire un don"
+                  />
+                </a>
+              ) : null}
+            </div>
+          </div>
+        </Reveal>
+      </section>
     </>
   );
 }

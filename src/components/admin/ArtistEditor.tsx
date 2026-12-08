@@ -112,6 +112,19 @@ export default function ArtistEditor({ initial }: { initial: Artist }) {
         </Card>
 
         <Card
+          title="Dons"
+          description="L’appel au don apparaîtra sur la page Contact dès qu’un lien sécurisé sera renseigné."
+        >
+          <TextField
+            label="Lien pour faire un don"
+            type="url"
+            placeholder="https://…"
+            value={draft.donationUrl}
+            onChange={(event) => patch({ donationUrl: event.target.value })}
+          />
+        </Card>
+
+        <Card
           title="Réseaux sociaux"
           description="Ces liens apparaissent dans le menu, le pied de page et la page contact."
           actions={

@@ -20,6 +20,7 @@ export type Artist = {
   social: SocialLink[];
   spotifyArtistId: string;
   spotifyEmbed: string;
+  donationUrl: string;
 };
 
 export const artist: Artist = {
@@ -54,6 +55,7 @@ export const artist: Artist = {
   spotifyArtistId: "6cW8w9vJFQhSMLzQAagd8J",
   spotifyEmbed:
     "https://open.spotify.com/embed/artist/6cW8w9vJFQhSMLzQAagd8J?utm_source=generator&theme=0",
+  donationUrl: "https://ko-fi.com/",
 };
 
 /* ------------------------------------------------------------------ */
