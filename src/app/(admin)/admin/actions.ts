@@ -9,9 +9,11 @@ import {
   newId,
   safeHref,
   safeMediaUrl,
+  setIn,
   slugify,
   youtubeId,
 } from "@/lib/admin-utils";
+import type { InlinePatch } from "@/lib/inline-edit";
 import type {
   Artist,
   Dictionary,
@@ -163,9 +165,12 @@ function uniqueSlug(base: string, used: Set<string>): string {
 }
 
 function revalidateSite() {
-  // Refresh public pages.
-  revalidatePath("/fr", "layout");
-  revalidatePath("/en", "layout");
+  // Invalidate the root layout so every `[lang]` page (home, bio, music…)
+  // picks up the new content. `revalidatePath("/fr", "layout")` does not
+  // refresh those dynamic segments; the root layout does.
+  revalidatePath("/", "layout");
+  revalidatePath("/fr", "page");
+  revalidatePath("/en", "page");
   // Refresh admin pages so editors always see the just-saved content when
   // navigating or after a router.refresh() on the client.
   revalidatePath("/admin", "layout");
@@ -174,6 +179,84 @@ function revalidateSite() {
 async function adminUserId(): Promise<string> {
   const user = await requireAdmin();
   return user.id;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Édition directe sur le site                                        */
+/* ------------------------------------------------------------------ */
+
+const EDITABLE_ROOTS = new Set([
+  "dict",
+  "artist",
+  "releases",
+  "videos",
+  "photos",
+  "shows",
+  "timeline",
+  "influences",
+  "images",
+]);
+
+const UNSAFE_KEYS = new Set(["__proto__", "prototype", "constructor"]);
+
+/**
+ * Applies only the fields the artist actually touched. Sending leaf paths
+ * (instead of a whole document) means two open tabs cannot erase each other's
+ * unrelated edits.
+ */
+export async function saveInlineEdits(
+  patches: InlinePatch[],
+): Promise<ActionResult> {
+  try {
+    const userId = await adminUserId();
+
+    if (!Array.isArray(patches)) {
+      return { ok: false, error: "Modifications invalides." };
+    }
+
+    const clean: InlinePatch[] = [];
+
+    for (const patch of patches) {
+      if (!patch || !Array.isArray(patch.path) || patch.path.length === 0) {
+        return { ok: false, error: "Modification invalide." };
+      }
+      if (patch.path.length > 16) {
+        return { ok: false, error: "Chemin de modification trop profond." };
+      }
+      if (
+        !patch.path.every(
+          (key) =>
+            (typeof key === "string" && !UNSAFE_KEYS.has(key)) ||
+            (typeof key === "number" && Number.isInteger(key) && key >= 0),
+        )
+      ) {
+        return { ok: false, error: "Chemin de modification invalide." };
+      }
+      if (!EDITABLE_ROOTS.has(String(patch.path[0]))) {
+        return { ok: false, error: "Champ non modifiable." };
+      }
+      if (
+        typeof patch.value !== "string" &&
+        !(typeof patch.value === "number" && Number.isFinite(patch.value))
+      ) {
+        return { ok: false, error: "Valeur de modification invalide." };
+      }
+      clean.push({ path: patch.path, value: patch.value });
+    }
+
+    if (clean.length === 0) return { ok: true };
+
+    await updateSiteContent((draft) => {
+      let next = draft;
+      for (const patch of clean) next = setIn(next, patch.path, patch.value);
+      Object.assign(draft, next);
+    }, userId);
+
+    revalidateSite();
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: errorMessage(error) };
+  }
 }
 
 /* ------------------------------------------------------------------ */

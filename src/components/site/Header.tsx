@@ -8,8 +8,12 @@ import { lockScroll } from "@/lib/scroll-lock";
 import { locales, type Locale } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/dictionaries";
 import { splitArtistName, type Artist } from "@/lib/content";
+import EditableText from "@/components/inline/EditableText";
+import type { Path } from "@/lib/admin-utils";
+import { useInlineEdit } from "@/components/inline/InlineEditProvider";
+import { signOut } from "@/app/(admin)/admin/actions";
 
-type NavItem = { href: string; label: string };
+type NavItem = { href: string; label: string; path: Path };
 
 export default function Header({
   lang,
@@ -23,16 +27,15 @@ export default function Header({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { canEdit } = useInlineEdit();
   const overlay = useRef<HTMLDivElement>(null);
-  const brand = splitArtistName(artist.name);
-
   const nav: NavItem[] = [
-    { href: `/${lang}/bio`, label: dict.nav.bio },
-    { href: `/${lang}/music`, label: dict.nav.music },
-    { href: `/${lang}/video`, label: dict.nav.video },
-    { href: `/${lang}/gallery`, label: dict.nav.gallery },
-    { href: `/${lang}/shows`, label: dict.nav.shows },
-    { href: `/${lang}/contact`, label: dict.nav.contact },
+    { href: `/${lang}/bio`, label: dict.nav.bio, path: ["dict", lang, "nav", "bio"] },
+    { href: `/${lang}/music`, label: dict.nav.music, path: ["dict", lang, "nav", "music"] },
+    { href: `/${lang}/video`, label: dict.nav.video, path: ["dict", lang, "nav", "video"] },
+    { href: `/${lang}/gallery`, label: dict.nav.gallery, path: ["dict", lang, "nav", "gallery"] },
+    { href: `/${lang}/shows`, label: dict.nav.shows, path: ["dict", lang, "nav", "shows"] },
+    { href: `/${lang}/contact`, label: dict.nav.contact, path: ["dict", lang, "nav", "contact"] },
   ];
 
   /** Same page, other language. */
@@ -116,10 +119,25 @@ export default function Header({
             className="font-display text-[1.0625rem] leading-none tracking-[0.01em] sm:text-xl"
             aria-label={`${artist.name} — ${dict.nav.home}`}
           >
-            <span className="block">{brand.first}</span>
-            {brand.last && (
-              <span className="block text-clay italic">{brand.last}</span>
-            )}
+            <EditableText
+              path={["artist", "name"]}
+              value={artist.name}
+              label="Nom de l'artiste"
+            >
+              {(name) => {
+                const brand = splitArtistName(name);
+                return (
+                  <>
+                    <span className="block">{brand.first}</span>
+                    {brand.last && (
+                      <span className="block text-clay italic">
+                        {brand.last}
+                      </span>
+                    )}
+                  </>
+                );
+              }}
+            </EditableText>
           </Link>
 
           <nav aria-label={dict.nav.menu} className="hidden lg:block">
@@ -135,7 +153,11 @@ export default function Header({
                         active ? "text-terracotta" : "text-ink-2 hover:text-ink"
                       }`}
                     >
-                      {item.label}
+                      <EditableText
+                        path={item.path}
+                        value={item.label}
+                        label="Lien de navigation"
+                      />
                       <span
                         className={`absolute -bottom-2 left-0 h-px w-full origin-left bg-terracotta transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                           active ? "scale-x-100" : "scale-x-0"
@@ -149,6 +171,16 @@ export default function Header({
           </nav>
 
           <div className="flex items-center gap-4">
+            {canEdit && (
+              <form action={signOut} className="hidden sm:block">
+                <button
+                  type="submit"
+                  className="text-[0.68rem] font-semibold tracking-[0.12em] text-ink-3 uppercase transition-colors hover:text-terracotta"
+                >
+                  Déconnexion
+                </button>
+              </form>
+            )}
             <LocaleSwitch lang={lang} swapLocale={swapLocale} />
 
             <button
@@ -185,31 +217,46 @@ export default function Header({
           <div className="shell flex min-h-full flex-col justify-between pt-28 pb-12">
             <nav aria-label={dict.nav.menu}>
               <ul>
-                {[{ href: `/${lang}`, label: dict.nav.home }, ...nav].map(
-                  (item) => {
-                    const active = pathname === item.href;
-                    return (
-                      <li key={item.href} data-menu-item className="opacity-0">
-                        <Link
-                          href={item.href as never}
-                          onClick={() => setOpen(false)}
-                          className={`font-display block border-b border-ink/10 py-4 text-[2rem] leading-none tracking-[-0.03em] sm:text-5xl ${
-                            active ? "text-terracotta italic" : "text-ink"
-                          }`}
-                        >
-                          {item.label}
-                        </Link>
-                      </li>
-                    );
+                {[
+                  {
+                    href: `/${lang}`,
+                    label: dict.nav.home,
+                    path: ["dict", lang, "nav", "home"],
                   },
-                )}
+                  ...nav,
+                ].map((item) => {
+                  const active = pathname === item.href;
+                  return (
+                    <li key={item.href} data-menu-item className="opacity-0">
+                      <Link
+                        href={item.href as never}
+                        onClick={() => setOpen(false)}
+                        className={`font-display block border-b border-ink/10 py-4 text-[2rem] leading-none tracking-[-0.03em] sm:text-5xl ${
+                          active ? "text-terracotta italic" : "text-ink"
+                        }`}
+                      >
+                        <EditableText
+                          path={item.path}
+                          value={item.label}
+                          label="Lien de navigation"
+                        />
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </nav>
 
             <div data-menu-item className="mt-12 opacity-0">
-              <p className="eyebrow mb-4">{dict.footer.follow}</p>
+              <EditableText
+                path={["dict", lang, "footer", "follow"]}
+                value={dict.footer.follow}
+                as="p"
+                className="eyebrow mb-4"
+                label="Titre réseaux"
+              />
               <ul className="flex flex-wrap gap-x-6 gap-y-2">
-                {artist.social.map((s) => (
+                {artist.social.map((s, i) => (
                   <li key={s.label}>
                     <a
                       href={s.href}
@@ -217,7 +264,11 @@ export default function Header({
                       rel="noopener noreferrer"
                       className="link-underline text-sm text-ink-2"
                     >
-                      {s.label}
+                      <EditableText
+                        path={["artist", "social", i, "label"]}
+                        value={s.label}
+                        label="Nom du réseau"
+                      />
                     </a>
                   </li>
                 ))}
@@ -226,8 +277,22 @@ export default function Header({
                 href={`mailto:${artist.emails.booking}`}
                 className="mt-6 inline-block text-sm text-ink-2"
               >
-                {artist.emails.booking}
+                <EditableText
+                  path={["artist", "emails", "booking"]}
+                  value={artist.emails.booking}
+                  label="Email de contact"
+                />
               </a>
+              {canEdit && (
+                <form action={signOut} className="mt-8">
+                  <button
+                    type="submit"
+                    className="text-[0.72rem] font-semibold tracking-[0.12em] text-ink-3 uppercase transition-colors hover:text-terracotta"
+                  >
+                    Déconnexion (admin)
+                  </button>
+                </form>
+              )}
             </div>
           </div>
         </div>

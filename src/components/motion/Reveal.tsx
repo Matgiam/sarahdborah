@@ -2,6 +2,7 @@
 
 import { useRef, type ElementType, type ReactNode } from "react";
 import { gsap, useIsomorphicLayoutEffect, prefersReducedMotion } from "@/lib/gsap";
+import { useInlineEdit } from "@/components/inline/InlineEditProvider";
 
 type RevealProps = {
   children: ReactNode;
@@ -34,12 +35,17 @@ export default function Reveal({
 }: RevealProps) {
   const ref = useRef<HTMLElement>(null);
 
+  const { editing } = useInlineEdit();
+
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    if (prefersReducedMotion()) {
+    if (editing || prefersReducedMotion()) {
       gsap.set(el, { opacity: 1, clearProps: "transform" });
+      if (stagger !== undefined) {
+        gsap.set(Array.from(el.children), { opacity: 1, clearProps: "transform" });
+      }
       return;
     }
 
@@ -65,7 +71,7 @@ export default function Reveal({
     }, el);
 
     return () => ctx.revert();
-  }, [delay, y, stagger, start]);
+  }, [delay, y, stagger, start, editing]);
 
   return (
     <Tag ref={ref} data-reveal className={className}>

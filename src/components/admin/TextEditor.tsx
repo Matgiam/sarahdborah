@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, type ReactNode } from "react";
 
@@ -33,6 +33,7 @@ export default function TextEditor({
   locale: Locale;
   initial: Dictionary;
 }) {
+  const [baseline, setBaseline] = useState<Draft>(() => initial as unknown as Draft);
   const [draft, setDraft] = useState<Draft>(() => initial as unknown as Draft);
   const { pending, status, run } = useSave();
 
@@ -224,7 +225,11 @@ export default function TextEditor({
     return null;
   };
 
-  const save = () => run(() => saveDictionary(locale, draft));
+  const save = () =>
+    run(
+      () => saveDictionary(locale, draft),
+      () => setBaseline(draft),
+    );
 
   return (
     <div>
@@ -280,7 +285,7 @@ export default function TextEditor({
         pending={pending}
         status={status}
         onSave={save}
-        onReset={() => setDraft(initial as unknown as Draft)}
+        onReset={() => setDraft(baseline)}
       />
     </div>
   );

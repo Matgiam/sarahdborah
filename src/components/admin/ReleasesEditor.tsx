@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 
@@ -34,6 +34,7 @@ function blankRelease(): Release {
 }
 
 export default function ReleasesEditor({ initial }: { initial: Release[] }) {
+  const [baseline, setBaseline] = useState<Release[]>(() => structuredClone(initial));
   const [draft, setDraft] = useState<Release[]>(() => structuredClone(initial));
   const { pending, status, run } = useSave();
 
@@ -215,8 +216,8 @@ export default function ReleasesEditor({ initial }: { initial: Release[] }) {
       <SaveBar
         pending={pending}
         status={status}
-        onSave={() => run(() => saveReleases(draft))}
-        onReset={() => setDraft(structuredClone(initial))}
+        onSave={() => run(() => saveReleases(draft), () => setBaseline(draft))}
+        onReset={() => setDraft(structuredClone(baseline))}
       />
     </div>
   );

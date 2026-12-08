@@ -8,6 +8,7 @@ import { artistSchema, breadcrumbSchema } from "@/lib/schema";
 import JsonLd from "@/components/seo/JsonLd";
 
 import Reveal from "@/components/motion/Reveal";
+import EditableText from "@/components/inline/EditableText";
 import { PageHeader, SectionHeading } from "@/components/site/Section";
 import ReleaseCard from "@/components/site/ReleaseCard";
 import { ButtonLink } from "@/components/ui/Button";
@@ -43,6 +44,9 @@ export default async function MusicPage({ params }: Props) {
         eyebrow={dict.music.eyebrow}
         title={dict.music.title}
         subtitle={dict.music.subtitle}
+        eyebrowPath={["dict", locale, "music", "eyebrow"]}
+        titlePath={["dict", locale, "music", "title"]}
+        subtitlePath={["dict", locale, "music", "subtitle"]}
       />
 
       {/* ---- Player -------------------------------------------------- */}
@@ -53,11 +57,18 @@ export default async function MusicPage({ params }: Props) {
               <SectionHeading
                 eyebrow={dict.music.listenEyebrow}
                 title={dict.music.listenTitle}
+                eyebrowPath={["dict", locale, "music", "listenEyebrow"]}
+                titlePath={["dict", locale, "music", "listenTitle"]}
               />
               <Reveal delay={0.15}>
-                <p className="mt-5 max-w-md text-[1.0625rem] leading-relaxed text-ink-2">
-                  {dict.music.listenBody}
-                </p>
+                <EditableText
+                  path={["dict", locale, "music", "listenBody"]}
+                  value={dict.music.listenBody}
+                  as="p"
+                  multiline
+                  className="mt-5 max-w-md text-[1.0625rem] leading-relaxed text-ink-2"
+                  label="Texte — Écoute"
+                />
               </Reveal>
             </div>
             {artist.spotifyArtistId && (
@@ -67,7 +78,11 @@ export default async function MusicPage({ params }: Props) {
                   external
                   variant="ghost"
                 >
-                  {dict.music.openSpotify}
+                  <EditableText
+                    path={["dict", locale, "music", "openSpotify"]}
+                    value={dict.music.openSpotify}
+                    label="Bouton Spotify"
+                  />
                 </ButtonLink>
               </Reveal>
             )}
@@ -99,10 +114,11 @@ export default async function MusicPage({ params }: Props) {
           y={44}
           className="grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-4"
         >
-          {releases.map((release) => (
+          {releases.map((release, i) => (
             <ReleaseCard
               key={release.slug}
               release={release}
+              index={i}
               lang={locale}
               dict={dict}
               detailed
@@ -113,7 +129,11 @@ export default async function MusicPage({ params }: Props) {
 
       <div className="shell pb-24 text-center sm:pb-32">
         <ButtonLink href={`/${locale}/video`} variant="outline">
-          {dict.common.seeVideos}
+          <EditableText
+            path={["dict", locale, "common", "seeVideos"]}
+            value={dict.common.seeVideos}
+            label="Bouton Voir les vidéos"
+          />
         </ButtonLink>
       </div>
     </>

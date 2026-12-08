@@ -1,5 +1,6 @@
-"use client";
+﻿"use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import type { ActionResult } from "@/lib/cms-types";
 
@@ -10,19 +11,24 @@ export type SaveStatus =
 
 /** Shared saving state for every admin editor. */
 export function useSave() {
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [status, setStatus] = useState<SaveStatus>(null);
 
-  const run = (action: () => Promise<ActionResult>) => {
+  const run = (action: () => Promise<ActionResult>, onSuccess?: () => void) => {
     setStatus(null);
     startTransition(async () => {
       try {
         const result = await action();
-        setStatus(
-          result.ok
-            ? { ok: true, message: "Modifications enregistrées." }
-            : { ok: false, message: result.error },
-        );
+        if (result.ok) {
+          setStatus({ ok: true, message: "Modifications enregistrées." });
+          onSuccess?.();
+          // Refresh server components so the admin sees the saved content as the
+          // new baseline (and stale client router cache doesn't resurrect old data).
+          router.refresh();
+        } else {
+          setStatus({ ok: false, message: result.error });
+        }
       } catch {
         setStatus({
           ok: false,

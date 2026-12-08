@@ -11,6 +11,7 @@ import { pageMetadata } from "@/lib/seo";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import SmoothScroll from "@/components/motion/SmoothScroll";
+import InlineEditProvider from "@/components/inline/InlineEditProvider";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -112,9 +113,11 @@ export default async function LangLayout({
       </head>
       <body>
         <SmoothScroll />
-        <Header lang={locale} dict={dict} artist={content.artist} />
-        <main id="main">{children}</main>
-        <Footer lang={locale} dict={dict} artist={content.artist} />
+        <InlineEditProvider>
+          <Header lang={locale} dict={dict} artist={content.artist} />
+          <main id="main">{children}</main>
+          <Footer lang={locale} dict={dict} artist={content.artist} />
+        </InlineEditProvider>
       </body>
     </html>
   );

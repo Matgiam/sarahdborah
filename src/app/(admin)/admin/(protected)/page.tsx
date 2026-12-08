@@ -37,9 +37,26 @@ export default async function AdminDashboard() {
           Tout le site se gère ici.
         </h1>
         <p className="mt-3 max-w-2xl text-[0.95rem] leading-relaxed text-ink-2">
-          Ajoutez, modifiez ou supprimez du contenu : les pages publiques sont
-          mises à jour dès l&apos;enregistrement.
+          Le plus simple : ouvrez le site et cliquez directement sur les textes
+          ou les images à changer, puis sur « Enregistrer ».
         </p>
+
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link
+            href="/fr?edit=1"
+            target="_blank"
+            className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[0.72rem] font-semibold tracking-[0.14em] text-cream uppercase transition-colors hover:bg-terracotta"
+          >
+            Modifier le site — Français
+          </Link>
+          <Link
+            href="/en?edit=1"
+            target="_blank"
+            className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-6 py-3 text-[0.72rem] font-semibold tracking-[0.14em] text-ink uppercase transition-colors hover:border-terracotta hover:text-terracotta"
+          >
+            Modifier le site — English
+          </Link>
+        </div>
       </header>
 
       {(!isSupabaseConfigured || !hasServiceRoleKey()) && (

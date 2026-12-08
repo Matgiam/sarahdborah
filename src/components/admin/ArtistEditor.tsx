@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 
@@ -15,6 +15,7 @@ import {
 import { useSave } from "./useSave";
 
 export default function ArtistEditor({ initial }: { initial: Artist }) {
+  const [baseline, setBaseline] = useState<Artist>(() => structuredClone(initial));
   const [draft, setDraft] = useState<Artist>(() => structuredClone(initial));
   const { pending, status, run } = useSave();
 
@@ -173,8 +174,8 @@ export default function ArtistEditor({ initial }: { initial: Artist }) {
       <SaveBar
         pending={pending}
         status={status}
-        onSave={() => run(() => saveArtist(draft))}
-        onReset={() => setDraft(structuredClone(initial))}
+        onSave={() => run(() => saveArtist(draft), () => setBaseline(draft))}
+        onReset={() => setDraft(structuredClone(baseline))}
       />
     </div>
   );

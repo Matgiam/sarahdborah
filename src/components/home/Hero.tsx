@@ -1,10 +1,11 @@
 ﻿"use client";
 
-import Image from "next/image";
 import { useRef } from "react";
 import { gsap, useIsomorphicLayoutEffect, prefersReducedMotion } from "@/lib/gsap";
 import SplitHeading from "@/components/motion/SplitHeading";
 import { ButtonLink } from "@/components/ui/Button";
+import EditableText from "@/components/inline/EditableText";
+import EditableImage from "@/components/inline/EditableImage";
 import type { Locale } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/dictionaries";
 import { splitArtistName, type Artist, type SiteImage } from "@/lib/content";
@@ -21,7 +22,6 @@ export default function Hero({
   image: SiteImage;
 }) {
   const root = useRef<HTMLElement>(null);
-  const { first, last } = splitArtistName(artist.name);
 
   useIsomorphicLayoutEffect(() => {
     const el = root.current;
@@ -87,45 +87,91 @@ export default function Hero({
       <div className="shell flex min-h-[100svh] flex-col justify-center pt-28 pb-20 lg:pt-32">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16 xl:gap-20">
           <div className="relative z-10 lg:col-span-7">
-            <p data-hero="eyebrow" className="eyebrow opacity-0">
-              {dict.home.eyebrow}
-            </p>
+            <EditableText
+              path={["dict", lang, "home", "eyebrow"]}
+              value={dict.home.eyebrow}
+              as="p"
+              dataHero="eyebrow"
+              className="eyebrow opacity-0"
+              label="Surtitre d'accueil"
+            />
 
-            <SplitHeading
-              as="h1"
-              className="display-xl mt-6 pr-[0.16em]"
-              immediate
-              delay={0.25}
+            <EditableText
+              path={["artist", "name"]}
+              value={artist.name}
+              as="div"
+              label="Nom de l'artiste"
             >
-              {first}
-              {last ? (
-                <>
-                  <br />
-                  <span className="ink-warm inline-block pr-[0.24em] italic">
-                    {last}
-                  </span>
-                </>
-              ) : null}
-            </SplitHeading>
+              {(name, isEditing) => {
+                const brand = splitArtistName(name);
+                const content = (
+                  <>
+                    {brand.first}
+                    {brand.last ? (
+                      <>
+                        <br />
+                        <span className="ink-warm inline-block pr-[0.24em] italic">
+                          {brand.last}
+                        </span>
+                      </>
+                    ) : null}
+                  </>
+                );
+                return isEditing ? (
+                  <h1 className="display-xl mt-6 pr-[0.16em]">{content}</h1>
+                ) : (
+                  <SplitHeading
+                    as="h1"
+                    className="display-xl mt-6 pr-[0.16em]"
+                    immediate
+                    delay={0.25}
+                  >
+                    {content}
+                  </SplitHeading>
+                );
+              }}
+            </EditableText>
 
             <p
               data-hero="tagline"
               className="font-display mt-8 max-w-lg text-[clamp(1.25rem,2.1vw,1.75rem)] leading-[1.35] text-ink-2 opacity-0"
             >
-              {dict.home.tagline.before}{" "}
+              <EditableText
+                path={["dict", lang, "home", "tagline", "before"]}
+                value={dict.home.tagline.before}
+                label="Accroche — début"
+              />{" "}
               <span className="text-terracotta italic">
-                {dict.home.tagline.accent}
+                <EditableText
+                  path={["dict", lang, "home", "tagline", "accent"]}
+                  value={dict.home.tagline.accent}
+                  label="Accroche — mot accentué"
+                />
               </span>
-              {dict.home.tagline.after}
+              <EditableText
+                path={["dict", lang, "home", "tagline", "after"]}
+                value={dict.home.tagline.after}
+                label="Accroche — fin"
+              />
             </p>
 
             <div
               data-hero="actions"
               className="mt-10 flex flex-wrap items-center gap-3 opacity-0 sm:gap-4"
             >
-              <ButtonLink href={`/${lang}/music`}>{dict.common.listen}</ButtonLink>
+              <ButtonLink href={`/${lang}/music`}>
+                <EditableText
+                  path={["dict", lang, "common", "listen"]}
+                  value={dict.common.listen}
+                  label="Bouton Écouter"
+                />
+              </ButtonLink>
               <ButtonLink href={`/${lang}/video`} variant="outline">
-                {dict.common.watch}
+                <EditableText
+                  path={["dict", lang, "common", "watch"]}
+                  value={dict.common.watch}
+                  label="Bouton Regarder"
+                />
               </ButtonLink>
             </div>
           </div>
@@ -135,11 +181,16 @@ export default function Hero({
               data-hero="portrait"
               className="relative mx-auto w-[min(92%,28rem)] bg-cream opacity-0 lg:mr-0 lg:w-full"
             >
-              <Image
+              <EditableImage
+                srcPath={["images", "hero", "src"]}
+                widthPath={["images", "hero", "width"]}
+                heightPath={["images", "hero", "height"]}
+                altPath={["images", "hero", "alt", lang]}
                 src={image.src}
-                alt={image.alt[lang]}
                 width={image.width}
                 height={image.height}
+                alt={image.alt[lang]}
+                label="Portrait d'accueil"
                 priority
                 sizes="(max-width: 1024px) 92vw, 45vw"
                 className="h-auto w-full rounded-[0.35rem] shadow-[0_20px_60px_rgba(30,22,17,0.14)] ring-1 ring-ink/8"
@@ -153,9 +204,12 @@ export default function Hero({
         data-hero="cue"
         className="pointer-events-none absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 opacity-0 lg:flex"
       >
-        <span className="text-[0.62rem] font-semibold tracking-[0.24em] text-ink-3 uppercase">
-          {dict.common.scroll}
-        </span>
+        <EditableText
+          path={["dict", lang, "common", "scroll"]}
+          value={dict.common.scroll}
+          className="text-[0.62rem] font-semibold tracking-[0.24em] text-ink-3 uppercase"
+          label="Texte Faites défiler"
+        />
         <span className="relative block h-12 w-px overflow-hidden bg-ink/12">
           <span className="absolute inset-x-0 top-0 block h-1/2 animate-[cue_2.2s_ease-in-out_infinite] bg-terracotta" />
         </span>

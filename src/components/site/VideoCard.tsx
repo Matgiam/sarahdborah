@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/dictionaries";
 import type { Video } from "@/lib/content";
+import EditableText from "@/components/inline/EditableText";
 
 /**
  * Click-to-load facade: the YouTube player only mounts once the visitor
@@ -12,16 +13,20 @@ import type { Video } from "@/lib/content";
  */
 export default function VideoCard({
   video,
+  index,
   lang,
   dict,
   priority = false,
 }: {
   video: Video;
+  /** Position in `content.videos`, used as the inline edit path. */
+  index: number;
   lang: Locale;
   dict: Dictionary;
   priority?: boolean;
 }) {
   const [playing, setPlaying] = useState(false);
+  const base = ["videos", index] as const;
 
   return (
     <figure className="group">
@@ -66,10 +71,20 @@ export default function VideoCard({
       </div>
 
       <figcaption className="mt-5">
-        <p className="eyebrow">{video.kind[lang]}</p>
-        <h3 className="font-display mt-2 text-xl leading-tight sm:text-2xl">
-          {video.title}
-        </h3>
+        <EditableText
+          path={[...base, "kind", lang]}
+          value={video.kind[lang]}
+          as="p"
+          className="eyebrow"
+          label="Type de vidéo"
+        />
+        <EditableText
+          path={[...base, "title"]}
+          value={video.title}
+          as="h3"
+          className="font-display mt-2 text-xl leading-tight sm:text-2xl"
+          label="Titre de la vidéo"
+        />
       </figcaption>
     </figure>
   );

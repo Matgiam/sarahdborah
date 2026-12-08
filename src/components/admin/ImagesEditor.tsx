@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 
@@ -19,6 +19,9 @@ const labels: Record<keyof SiteImages, string> = {
 };
 
 export default function ImagesEditor({ initial }: { initial: SiteImages }) {
+  const [baseline, setBaseline] = useState<SiteImages>(() =>
+    structuredClone(initial),
+  );
   const [draft, setDraft] = useState<SiteImages>(() =>
     structuredClone(initial),
   );
@@ -94,8 +97,8 @@ export default function ImagesEditor({ initial }: { initial: SiteImages }) {
       <SaveBar
         pending={pending}
         status={status}
-        onSave={() => run(() => saveImages(draft))}
-        onReset={() => setDraft(structuredClone(initial))}
+        onSave={() => run(() => saveImages(draft), () => setBaseline(draft))}
+        onReset={() => setDraft(structuredClone(baseline))}
       />
     </div>
   );

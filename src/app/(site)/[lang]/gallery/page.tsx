@@ -9,6 +9,7 @@ import JsonLd from "@/components/seo/JsonLd";
 
 import { PageHeader } from "@/components/site/Section";
 import Gallery from "@/components/gallery/Gallery";
+import EditableText from "@/components/inline/EditableText";
 import { ButtonLink } from "@/components/ui/Button";
 
 type Props = { params: Promise<{ lang: string }> };
@@ -41,6 +42,9 @@ export default async function GalleryPage({ params }: Props) {
         eyebrow={dict.gallery.eyebrow}
         title={dict.gallery.title}
         subtitle={dict.gallery.subtitle}
+        eyebrowPath={["dict", locale, "gallery", "eyebrow"]}
+        titlePath={["dict", locale, "gallery", "title"]}
+        subtitlePath={["dict", locale, "gallery", "subtitle"]}
       />
 
       <section className="shell pb-24 sm:pb-32 lg:pb-40">
@@ -49,7 +53,11 @@ export default async function GalleryPage({ params }: Props) {
 
       <div className="shell pb-24 text-center sm:pb-32">
         <ButtonLink href={`/${locale}/contact`} variant="outline">
-          {dict.bio.pressAction}
+          <EditableText
+            path={["dict", locale, "bio", "pressAction"]}
+            value={dict.bio.pressAction}
+            label="Bouton — Presse"
+          />
         </ButtonLink>
       </div>
     </>

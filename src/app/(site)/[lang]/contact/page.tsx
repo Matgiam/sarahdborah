@@ -9,7 +9,8 @@ import JsonLd from "@/components/seo/JsonLd";
 
 import Reveal from "@/components/motion/Reveal";
 import ParallaxImage from "@/components/motion/Parallax";
-import { PageHeader, SectionHeading } from "@/components/site/Section";
+import EditableText from "@/components/inline/EditableText";
+import { SectionHeading } from "@/components/site/Section";
 import ContactForm from "@/components/contact/ContactForm";
 
 type Props = { params: Promise<{ lang: string }> };
@@ -29,24 +30,6 @@ export default async function ContactPage({ params }: Props) {
   const content = await getSiteContent();
   const dict = content.dict[locale];
   const { artist, images } = content;
-
-  const cards = [
-    {
-      label: dict.contact.booking,
-      body: dict.contact.bookingBody,
-      email: artist.emails.booking,
-    },
-    {
-      label: dict.contact.management,
-      body: dict.contact.managementBody,
-      email: artist.emails.management,
-    },
-    {
-      label: dict.contact.press,
-      body: dict.contact.pressBody,
-      email: artist.emails.press,
-    },
-  ];
 
   return (
     <>
@@ -82,12 +65,24 @@ export default async function ContactPage({ params }: Props) {
       <section className="grain bg-cream-2 py-24 sm:py-32">
         <div className="shell grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-7">
-            <SectionHeading eyebrow={dict.contact.eyebrow} title={dict.contact.form.title} />
+            <SectionHeading
+              eyebrow={dict.contact.eyebrow}
+              title={dict.contact.form.title}
+              eyebrowPath={["dict", locale, "contact", "eyebrow"]}
+              titlePath={["dict", locale, "contact", "form", "title"]}
+            />
             <Reveal delay={0.12}>
-              <p className="mt-5 max-w-md text-[0.95rem] leading-relaxed text-ink-3">{dict.contact.form.body}</p>
+              <EditableText
+                path={["dict", locale, "contact", "form", "body"]}
+                value={dict.contact.form.body}
+                as="p"
+                multiline
+                className="mt-5 max-w-md text-[0.95rem] leading-relaxed text-ink-3"
+                label="Texte — Formulaire"
+              />
             </Reveal>
             <Reveal delay={0.2} className="mt-10">
-              <ContactForm dict={dict} artist={artist} />
+              <ContactForm dict={dict} artist={artist} lang={locale} />
             </Reveal>
           </div>
 
@@ -100,16 +95,37 @@ export default async function ContactPage({ params }: Props) {
                 height={images.contact.height}
                 className="aspect-square w-full rounded-[0.25rem] ring-1 ring-ink/8 lg:sticky lg:top-32"
                 sizes="(max-width: 1024px) 100vw, 40vw"
+                editable={{
+                  srcPath: ["images", "contact", "src"],
+                  widthPath: ["images", "contact", "width"],
+                  heightPath: ["images", "contact", "height"],
+                  altPath: ["images", "contact", "alt", locale],
+                  src: images.contact.src,
+                  width: images.contact.width,
+                  height: images.contact.height,
+                  alt: images.contact.alt[locale],
+                  label: "Image — Contact",
+                }}
               />
             </Reveal>
 
             <Reveal delay={0.25} className="mt-10">
-              <p className="eyebrow">{dict.contact.followEyebrow}</p>
+              <EditableText
+                path={["dict", locale, "contact", "followEyebrow"]}
+                value={dict.contact.followEyebrow}
+                as="p"
+                className="eyebrow"
+                label="Surtitre — Réseaux"
+              />
               <ul className="mt-4 space-y-2">
-                {artist.social.map((s) => (
+                {artist.social.map((s, i) => (
                   <li key={s.label}>
                     <a href={s.href} target="_blank" rel="noopener noreferrer" className="link-underline text-[1.0625rem] text-ink-2">
-                      {s.label}
+                      <EditableText
+                        path={["artist", "social", i, "label"]}
+                        value={s.label}
+                        label="Nom du réseau"
+                      />
                     </a>
                   </li>
                 ))}

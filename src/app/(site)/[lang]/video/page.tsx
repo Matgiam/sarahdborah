@@ -8,6 +8,7 @@ import { videoSchemas, breadcrumbSchema } from "@/lib/schema";
 import JsonLd from "@/components/seo/JsonLd";
 
 import Reveal from "@/components/motion/Reveal";
+import EditableText from "@/components/inline/EditableText";
 import { PageHeader } from "@/components/site/Section";
 import VideoCard from "@/components/site/VideoCard";
 import { ButtonLink } from "@/components/ui/Button";
@@ -38,9 +39,18 @@ export default async function VideoPage({ params }: Props) {
           eyebrow={dict.video.eyebrow}
           title={dict.video.title}
           subtitle={dict.video.subtitle}
+          eyebrowPath={["dict", locale, "video", "eyebrow"]}
+          titlePath={["dict", locale, "video", "title"]}
+          subtitlePath={["dict", locale, "video", "subtitle"]}
         />
         <section className="shell pb-24 sm:pb-32 lg:pb-40">
-          <p className="text-ink-3">{dict.music.noLink}</p>
+          <EditableText
+            path={["dict", locale, "music", "noLink"]}
+            value={dict.music.noLink}
+            as="p"
+            className="text-ink-3"
+            label="Texte — Bientôt disponible"
+          />
         </section>
       </>
     );
@@ -59,11 +69,20 @@ export default async function VideoPage({ params }: Props) {
         eyebrow={dict.video.eyebrow}
         title={dict.video.title}
         subtitle={dict.video.subtitle}
+        eyebrowPath={["dict", locale, "video", "eyebrow"]}
+        titlePath={["dict", locale, "video", "title"]}
+        subtitlePath={["dict", locale, "video", "subtitle"]}
       />
 
       <section className="shell pb-24 sm:pb-32 lg:pb-40">
         <Reveal y={40}>
-          <VideoCard video={feature} lang={locale} dict={dict} priority />
+          <VideoCard
+            video={feature}
+            index={content.videos.indexOf(feature)}
+            lang={locale}
+            dict={dict}
+            priority
+          />
         </Reveal>
 
         <Reveal
@@ -73,14 +92,24 @@ export default async function VideoPage({ params }: Props) {
           className="mt-16 grid gap-10 md:grid-cols-2 lg:mt-20"
         >
           {rest.map((video) => (
-            <VideoCard key={video.id} video={video} lang={locale} dict={dict} />
+            <VideoCard
+              key={video.id}
+              video={video}
+              index={content.videos.indexOf(video)}
+              lang={locale}
+              dict={dict}
+            />
           ))}
         </Reveal>
 
         {youtube && (
           <div className="mt-16 text-center">
             <ButtonLink href={youtube.href} external variant="outline">
-              {dict.video.channel}
+              <EditableText
+                path={["dict", locale, "video", "channel"]}
+                value={dict.video.channel}
+                label="Bouton — Chaîne YouTube"
+              />
             </ButtonLink>
           </div>
         )}

@@ -3,6 +3,11 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { gsap, useIsomorphicLayoutEffect, prefersReducedMotion } from "@/lib/gsap";
+import {
+  ImageEditTrigger,
+  type EditableImageData,
+} from "@/components/inline/EditableImage";
+import { useInlineEdit } from "@/components/inline/InlineEditProvider";
 
 type ParallaxImageProps = {
   src: string;
@@ -14,6 +19,8 @@ type ParallaxImageProps = {
   amount?: number;
   priority?: boolean;
   sizes?: string;
+  /** When set, an inline pencil lets an admin replace the image. */
+  editable?: EditableImageData;
 };
 
 /**
@@ -29,9 +36,20 @@ export default function ParallaxImage({
   amount = 12,
   priority = false,
   sizes = "(max-width: 768px) 100vw, 50vw",
+  editable,
 }: ParallaxImageProps) {
   const frame = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
+  const { valueAt } = useInlineEdit();
+
+  const displaySrc = editable ? valueAt(editable.srcPath, src) : src;
+  const displayAlt = editable?.altPath ? valueAt(editable.altPath, alt) : alt;
+  const displayWidth = editable?.widthPath
+    ? valueAt(editable.widthPath, width)
+    : width;
+  const displayHeight = editable?.heightPath
+    ? valueAt(editable.heightPath, height)
+    : height;
 
   useIsomorphicLayoutEffect(() => {
     const frameEl = frame.current;
@@ -62,15 +80,16 @@ export default function ParallaxImage({
     <div ref={frame} className={`relative overflow-hidden ${className}`}>
       <div ref={inner} className="absolute inset-0 h-[128%] -top-[14%]">
         <Image
-          src={src}
-          alt={alt}
-          width={width}
-          height={height}
+          src={displaySrc}
+          alt={displayAlt}
+          width={displayWidth}
+          height={displayHeight}
           priority={priority}
           sizes={sizes}
           className="h-full w-full object-cover"
         />
       </div>
+      {editable && <ImageEditTrigger {...editable} />}
     </div>
   );
 }

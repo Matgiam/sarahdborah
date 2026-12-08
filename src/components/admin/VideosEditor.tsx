@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 
@@ -26,6 +26,7 @@ function blankVideo(): Video {
 }
 
 export default function VideosEditor({ initial }: { initial: Video[] }) {
+  const [baseline, setBaseline] = useState<Video[]>(() => structuredClone(initial));
   const [draft, setDraft] = useState<Video[]>(() => structuredClone(initial));
   const { pending, status, run } = useSave();
 
@@ -121,8 +122,8 @@ export default function VideosEditor({ initial }: { initial: Video[] }) {
       <SaveBar
         pending={pending}
         status={status}
-        onSave={() => run(() => saveVideos(draft))}
-        onReset={() => setDraft(structuredClone(initial))}
+        onSave={() => run(() => saveVideos(draft), () => setBaseline(draft))}
+        onReset={() => setDraft(structuredClone(baseline))}
       />
     </div>
   );

@@ -8,6 +8,7 @@ import {
   useIsomorphicLayoutEffect,
   prefersReducedMotion,
 } from "@/lib/gsap";
+import { useInlineEdit } from "@/components/inline/InlineEditProvider";
 
 type SplitHeadingProps = {
   children: ReactNode;
@@ -35,11 +36,13 @@ export default function SplitHeading({
   const ref = useRef<HTMLElement>(null);
   const played = useRef(false);
 
+  const { editing } = useInlineEdit();
+
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    if (prefersReducedMotion()) {
+    if (editing || prefersReducedMotion()) {
       gsap.set(el, { opacity: 1 });
       return;
     }
@@ -58,8 +61,6 @@ export default function SplitHeading({
           mask: "lines",
           autoSplit: true,
           onSplit(self) {
-            // Give masked lines a bit of horizontal room so italic glyph
-            // overhangs (e.g. a trailing "h") are not clipped by the mask.
             if (self.masks?.length) {
               gsap.set(self.masks, { paddingRight: "0.22em", marginRight: "-0.22em" });
             }
@@ -97,7 +98,7 @@ export default function SplitHeading({
       cancelled = true;
       ctx?.revert();
     };
-  }, [delay, immediate, start]);
+  }, [delay, immediate, start, editing]);
 
   return (
     <Tag ref={ref} data-reveal className={className}>

@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { gsap, useIsomorphicLayoutEffect, prefersReducedMotion } from "@/lib/gsap";
 import type { Locale } from "@/lib/i18n";
 import type { Milestone } from "@/lib/content";
+import EditableText from "@/components/inline/EditableText";
 
 /** Vertical career timeline whose spine draws itself as you scroll past. */
 export default function Timeline({
@@ -75,7 +76,11 @@ export default function Timeline({
         >
           <div className="sm:pt-1 sm:text-right">
             <span className="font-display text-2xl leading-none tracking-[-0.02em] text-terracotta sm:text-[1.75rem]">
-              {item.year}
+              <EditableText
+                path={["timeline", i, "year"]}
+                value={item.year}
+                label="Année du moment clé"
+              />
             </span>
           </div>
 
@@ -84,12 +89,21 @@ export default function Timeline({
               aria-hidden="true"
               className="absolute top-2.5 -left-[0.3125rem] hidden h-2.5 w-2.5 rounded-full bg-cream ring-1 ring-terracotta sm:block"
             />
-            <h3 className="font-display text-xl leading-tight sm:text-2xl">
-              {item.title[lang]}
-            </h3>
-            <p className="mt-3 max-w-2xl text-[1.0625rem] leading-[1.75] text-ink-2">
-              {item.body[lang]}
-            </p>
+            <EditableText
+              path={["timeline", i, "title", lang]}
+              value={item.title[lang]}
+              as="h3"
+              className="font-display text-xl leading-tight sm:text-2xl"
+              label="Titre du moment clé"
+            />
+            <EditableText
+              path={["timeline", i, "body", lang]}
+              value={item.body[lang]}
+              as="p"
+              multiline
+              className="mt-3 max-w-2xl text-[1.0625rem] leading-[1.75] text-ink-2"
+              label="Texte du moment clé"
+            />
           </div>
         </li>
       ))}

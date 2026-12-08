@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 
@@ -26,6 +26,12 @@ export default function BioEditor({
   initialTimeline: Milestone[];
   initialInfluences: string[];
 }) {
+  const [baselineTimeline, setBaselineTimeline] = useState<Milestone[]>(() =>
+    structuredClone(initialTimeline),
+  );
+  const [baselineInfluences, setBaselineInfluences] = useState<string[]>(() =>
+    structuredClone(initialInfluences),
+  );
   const [timeline, setTimeline] = useState<Milestone[]>(() =>
     structuredClone(initialTimeline),
   );
@@ -171,10 +177,15 @@ export default function BioEditor({
       <SaveBar
         pending={pending}
         status={status}
-        onSave={() => run(() => saveBiography(timeline, influences))}
+        onSave={() =>
+          run(() => saveBiography(timeline, influences), () => {
+            setBaselineTimeline(timeline);
+            setBaselineInfluences(influences);
+          })
+        }
         onReset={() => {
-          setTimeline(structuredClone(initialTimeline));
-          setInfluences(structuredClone(initialInfluences));
+          setTimeline(structuredClone(baselineTimeline));
+          setInfluences(structuredClone(baselineInfluences));
         }}
       />
     </div>

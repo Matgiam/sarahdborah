@@ -59,7 +59,10 @@ export default async function ProtectedAdminLayout({
       <aside className="border-b border-ink/10 px-4 py-5 sm:px-6 lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0 lg:px-5 lg:py-8">
         <div className="mb-5 flex items-center justify-between lg:mb-7 lg:block">
           <div>
-            <Link href="/admin" className="font-display text-lg leading-none">
+            <Link
+              href="/admin"
+              className="font-display text-lg leading-none"
+            >
               {brand.first}
               {brand.last && (
                 <>
@@ -89,11 +92,11 @@ export default async function ProtectedAdminLayout({
           </p>
           <div className="mt-3 flex flex-col gap-2">
             <Link
-              href="/fr"
+              href="/fr?edit=1"
               target="_blank"
               className="text-[0.7rem] font-semibold tracking-[0.1em] text-clay uppercase hover:text-terracotta"
             >
-              Voir le site ↗
+              Modifier le site ↗
             </Link>
             <form action={signOut}>
               <button

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 
@@ -27,6 +27,7 @@ function blankPhoto(): Photo {
 }
 
 export default function PhotosEditor({ initial }: { initial: Photo[] }) {
+  const [baseline, setBaseline] = useState<Photo[]>(() => structuredClone(initial));
   const [draft, setDraft] = useState<Photo[]>(() => structuredClone(initial));
   const { pending, status, run } = useSave();
 
@@ -137,8 +138,8 @@ export default function PhotosEditor({ initial }: { initial: Photo[] }) {
       <SaveBar
         pending={pending}
         status={status}
-        onSave={() => run(() => savePhotos(draft))}
-        onReset={() => setDraft(structuredClone(initial))}
+        onSave={() => run(() => savePhotos(draft), () => setBaseline(draft))}
+        onReset={() => setDraft(structuredClone(baseline))}
       />
     </div>
   );

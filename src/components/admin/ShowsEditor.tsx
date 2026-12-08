@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 
@@ -26,6 +26,7 @@ function blankShow(): Show {
 }
 
 export default function ShowsEditor({ initial }: { initial: Show[] }) {
+  const [baseline, setBaseline] = useState<Show[]>(() => structuredClone(initial));
   const [draft, setDraft] = useState<Show[]>(() => structuredClone(initial));
   const { pending, status, run } = useSave();
 
@@ -50,7 +51,7 @@ export default function ShowsEditor({ initial }: { initial: Show[] }) {
             Concerts
           </h1>
           <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-ink-2">
-            Les dates à venir apparaissent en premier ; les dates passées
+            Les dates « à venir » apparaissent en premier ; les dates passées
             basculent automatiquement dans l&apos;archive.
           </p>
         </div>
@@ -126,8 +127,8 @@ export default function ShowsEditor({ initial }: { initial: Show[] }) {
       <SaveBar
         pending={pending}
         status={status}
-        onSave={() => run(() => saveShows(draft))}
-        onReset={() => setDraft(structuredClone(initial))}
+        onSave={() => run(() => saveShows(draft), () => setBaseline(draft))}
+        onReset={() => setDraft(structuredClone(baseline))}
       />
     </div>
   );
