@@ -163,8 +163,12 @@ function uniqueSlug(base: string, used: Set<string>): string {
 }
 
 function revalidateSite() {
+  // Refresh public pages.
   revalidatePath("/fr", "layout");
   revalidatePath("/en", "layout");
+  // Refresh admin pages so editors always see the just-saved content when
+  // navigating or after a router.refresh() on the client.
+  revalidatePath("/admin", "layout");
 }
 
 async function adminUserId(): Promise<string> {
