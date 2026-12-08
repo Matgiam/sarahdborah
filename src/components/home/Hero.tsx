@@ -140,7 +140,8 @@ export default function Hero({
                 path={["dict", lang, "home", "tagline", "before"]}
                 value={dict.home.tagline.before}
                 label="Accroche — début"
-              />{" "}
+              />
+              <br />
               <span className="text-terracotta italic">
                 <EditableText
                   path={["dict", lang, "home", "tagline", "accent"]}
