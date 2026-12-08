@@ -7,7 +7,7 @@ import SplitHeading from "@/components/motion/SplitHeading";
 import { ButtonLink } from "@/components/ui/Button";
 import type { Locale } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/dictionaries";
-import type { Artist, SiteImage } from "@/lib/content";
+import { splitArtistName, type Artist, type SiteImage } from "@/lib/content";
 
 export default function Hero({
   lang,
@@ -21,8 +21,7 @@ export default function Hero({
   image: SiteImage;
 }) {
   const root = useRef<HTMLElement>(null);
-  const [first, ...rest] = artist.name.split(" ");
-  const remainder = rest.join(" ");
+  const { first, last } = splitArtistName(artist.name);
 
   useIsomorphicLayoutEffect(() => {
     const el = root.current;
@@ -86,23 +85,27 @@ export default function Hero({
   return (
     <section ref={root} className="relative overflow-hidden bg-cream">
       <div className="shell flex min-h-[100svh] flex-col justify-center pt-28 pb-20 lg:pt-32">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="relative z-10 lg:col-span-7 xl:col-span-6">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16 xl:gap-20">
+          <div className="relative z-10 lg:col-span-7">
             <p data-hero="eyebrow" className="eyebrow opacity-0">
               {dict.home.eyebrow}
             </p>
 
             <SplitHeading
               as="h1"
-              className="display-xl mt-6 pr-[0.08em]"
+              className="display-xl mt-6 pr-[0.16em]"
               immediate
               delay={0.25}
             >
               {first}
-              <br />
-              <span className="ink-warm inline-block pr-[0.18em] italic">
-                {remainder || first}
-              </span>
+              {last ? (
+                <>
+                  <br />
+                  <span className="ink-warm inline-block pr-[0.24em] italic">
+                    {last}
+                  </span>
+                </>
+              ) : null}
             </SplitHeading>
 
             <p
@@ -127,7 +130,7 @@ export default function Hero({
             </div>
           </div>
 
-          <div className="lg:col-span-5 xl:col-span-6">
+          <div className="lg:col-span-5">
             <div
               data-hero="portrait"
               className="relative mx-auto w-[min(92%,28rem)] bg-cream opacity-0 lg:mr-0 lg:w-full"

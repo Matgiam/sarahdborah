@@ -25,6 +25,13 @@ const manrope = Manrope({
   display: "swap",
 });
 
+/*
+ * The content lives in Supabase. Revalidate the prerendered pages regularly
+ * so edits made outside the deployed admin (e.g. from local development) also
+ * reach production without a redeploy.
+ */
+export const revalidate = 300;
+
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
