@@ -4,6 +4,7 @@ import { useActionState } from "react";
 
 import { changePassword } from "@/app/(admin)/admin/actions";
 import type { ActionResult } from "@/lib/cms-types";
+import PasswordInput from "./PasswordInput";
 
 export default function AccountForm() {
   const [state, action, pending] = useActionState<ActionResult | undefined, FormData>(
@@ -17,8 +18,7 @@ export default function AccountForm() {
         <span className="mb-2 block text-[0.7rem] font-semibold tracking-[0.12em] text-ink-3 uppercase">
           Nouveau mot de passe
         </span>
-        <input
-          type="password"
+        <PasswordInput
           name="password"
           autoComplete="new-password"
           minLength={8}
@@ -31,8 +31,7 @@ export default function AccountForm() {
         <span className="mb-2 block text-[0.7rem] font-semibold tracking-[0.12em] text-ink-3 uppercase">
           Confirmation
         </span>
-        <input
-          type="password"
+        <PasswordInput
           name="confirmation"
           autoComplete="new-password"
           minLength={8}

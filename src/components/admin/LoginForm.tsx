@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { signIn, type LoginState } from "@/app/(admin)/admin/actions";
+import PasswordInput from "./PasswordInput";
 
 export default function LoginForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(
@@ -32,8 +33,7 @@ export default function LoginForm({ next }: { next: string }) {
         <span className="mb-2 block text-[0.7rem] font-semibold tracking-[0.12em] text-ink-3 uppercase">
           Mot de passe
         </span>
-        <input
-          type="password"
+        <PasswordInput
           name="password"
           autoComplete="current-password"
           required
