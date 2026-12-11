@@ -26,6 +26,9 @@ function blankRelease(): Release {
     blurb: { fr: "", en: "" },
     tracks: [],
     link: "",
+    spotifyLink: "",
+    appleLink: "",
+    itunesLink: "",
     audio: "",
     cover: "",
     coverSize: 1200,
@@ -134,8 +137,8 @@ export default function ReleasesEditor({ initial }: { initial: Release[] }) {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <TextField
-                    label="Lien d'écoute"
-                    hint="Spotify, Apple Music, YouTube…"
+                    label="Lien d'écoute (ancien)"
+                    hint="Lien principal conservé pour compatibilité."
                     value={release.link ?? ""}
                     onChange={(event) =>
                       patch(index, { link: event.target.value })
@@ -147,6 +150,33 @@ export default function ReleasesEditor({ initial }: { initial: Release[] }) {
                     value={release.artwork}
                     onChange={(event) =>
                       patch(index, { artwork: event.target.value })
+                    }
+                  />
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <TextField
+                    label="Lien Spotify"
+                    hint="Lien direct vers le chant."
+                    value={release.spotifyLink ?? release.link ?? ""}
+                    onChange={(event) =>
+                      patch(index, { spotifyLink: event.target.value })
+                    }
+                  />
+                  <TextField
+                    label="Lien Apple Music"
+                    hint="Lien direct vers le chant."
+                    value={release.appleLink ?? ""}
+                    onChange={(event) =>
+                      patch(index, { appleLink: event.target.value })
+                    }
+                  />
+                  <TextField
+                    label="Lien iTunes"
+                    hint="Lien d'achat iTunes, si disponible."
+                    value={release.itunesLink ?? ""}
+                    onChange={(event) =>
+                      patch(index, { itunesLink: event.target.value })
                     }
                   />
                 </div>

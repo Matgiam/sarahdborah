@@ -70,6 +70,9 @@ export type Release = {
   blurb: I18nText;
   tracks?: string[];
   link?: string;
+  spotifyLink?: string;
+  appleLink?: string;
+  itunesLink?: string;
   /** Optional audio file (MP3, WAV…) uploaded from the admin. */
   audio?: string;
   cover: string;

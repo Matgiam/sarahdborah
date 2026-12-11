@@ -191,7 +191,7 @@ export default async function BioPage({ params }: Props) {
             </Reveal>
             <Reveal delay={0.3} className="mt-9">
               <a
-                href={`mailto:${artist.emails.press}`}
+                href={`/${locale}/contact`}
                 className="group inline-flex items-center gap-2.5 rounded-full bg-cream px-8 py-4 text-[0.8125rem] font-semibold tracking-[0.16em] text-ink uppercase transition-colors duration-500 hover:bg-gold-2"
               >
                 <EditableText

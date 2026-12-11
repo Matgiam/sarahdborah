@@ -49,13 +49,13 @@ export default function VideoCard({
               {dict.common.playVideo} — {video.title}
             </span>
             <Image
-              src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+              src={`https://i.ytimg.com/vi/${video.id}/maxresdefault.jpg`}
               alt=""
-              width={480}
-              height={360}
+              width={1280}
+              height={720}
               priority={priority}
               sizes="(max-width: 768px) 100vw, 45vw"
-              className="h-full w-full scale-[1.35] object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.42]"
+              className="h-full w-full object-contain transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
             />
             <span className="absolute inset-0 bg-ink/15 transition-colors duration-500 group-hover:bg-ink/5" />
             <span

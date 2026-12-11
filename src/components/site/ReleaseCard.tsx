@@ -110,38 +110,44 @@ export default function ReleaseCard({
           </audio>
         )}
 
-        {release.link ? (
-          <a
-            href={release.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 inline-flex items-center gap-2 text-[0.72rem] font-semibold tracking-[0.16em] text-clay uppercase transition-colors duration-300 hover:text-terracotta"
-          >
-            <EditableText
-              path={["dict", lang, "common", "listenOn"]}
-              value={dict.common.listenOn}
-              label="Bouton d'écoute"
-            />
-            <svg viewBox="0 0 16 16" className="h-3 w-3" aria-hidden="true">
-              <path
-                d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+        {(() => {
+          const platformLinks = [
+            { label: "Spotify", href: release.spotifyLink ?? release.link },
+            { label: "Apple Music", href: release.appleLink },
+            { label: "iTunes", href: release.itunesLink },
+          ].filter((item): item is { label: string; href: string } =>
+            Boolean(item.href),
+          );
+
+          if (platformLinks.length === 0) {
+            return (
+              <EditableText
+                path={["dict", lang, "music", "noLink"]}
+                value={dict.music.noLink}
+                as="p"
+                className="mt-5 text-[0.72rem] font-semibold tracking-[0.16em] text-ink-3 uppercase"
+                label="Texte — Bientôt disponible"
               />
-            </svg>
-          </a>
-        ) : (
-          <EditableText
-            path={["dict", lang, "music", "noLink"]}
-            value={dict.music.noLink}
-            as="p"
-            className="mt-5 text-[0.72rem] font-semibold tracking-[0.16em] text-ink-3 uppercase"
-            label="Texte — Bientôt disponible"
-          />
-        )}
+            );
+          }
+
+          return (
+            <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
+              {platformLinks.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-[0.72rem] font-semibold tracking-[0.12em] text-clay uppercase transition-colors duration-300 hover:text-terracotta"
+                >
+                  {item.label}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          );
+        })()}
       </div>
     </article>
   );

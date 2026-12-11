@@ -51,6 +51,8 @@ const fr = {
     ],
     releasesEyebrow: "Musique",
     releasesTitle: "Des chants pour élever le nom de Dieu.",
+    musicQuote: "Chantez à l’Eternel un cantique nouveau !",
+    musicQuoteReference: "Psaume 98:1",
     showsEyebrow: "Sur scène",
     showsTitle: "Des moments de louange, en live.",
     showsBody:
@@ -95,6 +97,8 @@ const fr = {
       "Les titres de Sarah Dborah, directement depuis Spotify.",
     openSpotify: "Ouvrir dans Spotify",
     noLink: "Bientôt disponible",
+    quote: "Chantez à l’Eternel un cantique nouveau !",
+    quoteReference: "Psaume 98:1",
   },
   gallery: {
     eyebrow: "Photos",
@@ -144,7 +148,7 @@ const fr = {
     },
     form: {
       title: "Envoyez un message",
-      body: "Ce formulaire ouvre votre logiciel de messagerie avec le message déjà rédigé.",
+      body: "Utilisez ce formulaire pour transmettre directement votre demande.",
       name: "Votre nom",
       email: "Votre e-mail",
       subject: "Objet",
@@ -256,6 +260,8 @@ const en: Dictionary = {
     ],
     releasesEyebrow: "Music",
     releasesTitle: "Songs that lift up the name of God.",
+    musicQuote: "Sing to the Lord a new song!",
+    musicQuoteReference: "Psalm 98:1",
     showsEyebrow: "On stage",
     showsTitle: "Moments of worship, live.",
     showsBody:
@@ -299,6 +305,8 @@ const en: Dictionary = {
     listenBody: "Sarah Dborah's music, straight from Spotify.",
     openSpotify: "Open in Spotify",
     noLink: "Coming soon",
+    quote: "Sing to the Lord a new song!",
+    quoteReference: "Psalm 98:1",
   },
   gallery: {
     eyebrow: "Photos",
@@ -345,7 +353,7 @@ const en: Dictionary = {
     },
     form: {
       title: "Send a message",
-      body: "This form opens your email client with the message already written.",
+      body: "Use this form to send your request directly.",
       name: "Your name",
       email: "Your email",
       subject: "Subject",

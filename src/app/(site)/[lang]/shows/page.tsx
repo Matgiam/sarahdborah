@@ -100,16 +100,6 @@ export default async function ShowsPage({ params }: Props) {
                     label="Bouton Nous contacter"
                   />
                 </ButtonLink>
-                <a
-                  href={`mailto:${artist.emails.booking}`}
-                  className="link-underline text-sm text-ink-2"
-                >
-                  <EditableText
-                    path={["artist", "emails", "booking"]}
-                    value={artist.emails.booking}
-                    label="Email de contact"
-                  />
-                </a>
               </div>
             </div>
           </Reveal>

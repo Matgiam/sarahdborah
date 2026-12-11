@@ -164,6 +164,22 @@ export default async function HomePage({
 
       {/* ---- Discography --------------------------------------------- */}
       <section className="shell py-24 sm:py-32 lg:py-40">
+        <div className="mb-12 text-center">
+          <EditableText
+            path={["dict", locale, "home", "musicQuote"]}
+            value={dict.home.musicQuote}
+            as="p"
+            className="font-display text-[clamp(1.35rem,2.5vw,2rem)] italic leading-tight text-ink"
+            label="Citation biblique — Musique"
+          />
+          <EditableText
+            path={["dict", locale, "home", "musicQuoteReference"]}
+            value={dict.home.musicQuoteReference}
+            as="p"
+            className="mt-3 text-sm italic text-ink-3"
+            label="Référence biblique — Musique"
+          />
+        </div>
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHeading
             eyebrow={dict.home.releasesEyebrow}
@@ -347,16 +363,11 @@ export default async function HomePage({
           </ButtonLink>
         </Reveal>
         <Reveal delay={0.4}>
-          <a
-            href={`mailto:${artist.emails.booking}`}
-            className="link-underline mt-8 inline-block text-sm text-ink-3"
-          >
-            <EditableText
-              path={["artist", "emails", "booking"]}
-              value={artist.emails.booking}
-              label="Email de contact"
-            />
-          </a>
+          <p className="mt-8 text-sm text-ink-3">
+            {locale === "fr"
+              ? "Via le formulaire de contact sécurisé"
+              : "Via the secure contact form"}
+          </p>
         </Reveal>
       </section>
     </>

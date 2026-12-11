@@ -108,6 +108,22 @@ export default async function MusicPage({ params }: Props) {
 
       {/* ---- Discography --------------------------------------------- */}
       <section className="shell py-24 sm:py-32 lg:py-40">
+        <div className="mb-12 text-center">
+          <EditableText
+            path={["dict", locale, "music", "quote"]}
+            value={dict.music.quote}
+            as="p"
+            className="font-display text-[clamp(1.35rem,2.5vw,2rem)] italic leading-tight text-ink"
+            label="Citation biblique — Musique"
+          />
+          <EditableText
+            path={["dict", locale, "music", "quoteReference"]}
+            value={dict.music.quoteReference}
+            as="p"
+            className="mt-3 text-sm italic text-ink-3"
+            label="Référence biblique — Musique"
+          />
+        </div>
         <Reveal
           as="div"
           stagger={0.1}

@@ -8,34 +8,23 @@ import EditableText from "@/components/inline/EditableText";
 
 type Topic = "booking" | "press" | "other";
 
-/**
- * There is no backend behind this site, so the form composes a mailto:
- * instead of pretending to submit. The copy says so explicitly.
- */
 export default function ContactForm({
   dict,
-  artist,
   lang,
 }: {
   dict: Dictionary;
   artist: Artist;
   lang: Locale;
 }) {
-  /** Each topic goes to the address that actually handles it. */
-  const recipients: Record<Topic, string> = {
-    booking: artist.emails.booking,
-    press: artist.emails.press,
-    other: artist.emails.management,
-  };
-
   const f = dict.contact.form;
   const [topic, setTopic] = useState<Topic>("booking");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
 
-  const onSubmit = (event: FormEvent) => {
+  const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
 
     if (!name.trim() || !email.trim() || !message.trim()) {
@@ -43,12 +32,22 @@ export default function ContactForm({
       return;
     }
     setError(false);
+    setStatus("sending");
 
-    const subject = `${f.subjectOptions[topic]} — ${name}`;
-    const body = `${message}\n\n—\n${name}\n${email}`;
-    window.location.href = `mailto:${recipients[topic]}?subject=${encodeURIComponent(
-      subject,
-    )}&body=${encodeURIComponent(body)}`;
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, topic, message }),
+      });
+      if (!response.ok) throw new Error("submit_failed");
+      setStatus("sent");
+      setName("");
+      setEmail("");
+      setMessage("");
+    } catch {
+      setStatus("failed");
+    }
   };
 
   const field =
@@ -57,6 +56,14 @@ export default function ContactForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        className="hidden"
+        aria-hidden="true"
+      />
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
           <EditableText
@@ -104,7 +111,7 @@ export default function ContactForm({
           label="Champ — Objet"
         />
         <div className="flex flex-wrap gap-2.5">
-          {(Object.keys(recipients) as Topic[]).map((key) => (
+          {(["booking", "press", "other"] as Topic[]).map((key) => (
             <label key={key} className="cursor-pointer">
               <input
                 type="radio"
@@ -155,6 +162,7 @@ export default function ContactForm({
 
       <button
         type="submit"
+        disabled={status === "sending"}
         className="group inline-flex items-center gap-2.5 rounded-full bg-ink px-8 py-4 text-[0.8125rem] font-semibold tracking-[0.16em] text-cream uppercase transition-colors duration-500 hover:bg-terracotta"
       >
         <EditableText
@@ -173,6 +181,20 @@ export default function ContactForm({
           />
         </svg>
       </button>
+      {status === "sent" && (
+        <p className="text-[0.875rem] text-ink-2">
+          {lang === "fr"
+            ? "Votre message a bien été envoyé."
+            : "Your message has been sent."}
+        </p>
+      )}
+      {status === "failed" && (
+        <p className="text-[0.875rem] text-terracotta">
+          {lang === "fr"
+            ? "Impossible d'envoyer le message pour le moment."
+            : "Unable to send the message right now."}
+        </p>
+      )}
     </form>
   );
 }

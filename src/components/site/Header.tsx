@@ -273,16 +273,12 @@ export default function Header({
                   </li>
                 ))}
               </ul>
-              <a
-                href={`mailto:${artist.emails.booking}`}
-                className="mt-6 inline-block text-sm text-ink-2"
+              <Link
+                href={`/${lang}/contact`}
+                className="link-underline mt-6 inline-block text-sm text-ink-2"
               >
-                <EditableText
-                  path={["artist", "emails", "booking"]}
-                  value={artist.emails.booking}
-                  label="Email de contact"
-                />
-              </a>
+                {lang === "fr" ? "Nous écrire" : "Get in touch"}
+              </Link>
               {canEdit && (
                 <form action={signOut} className="mt-8">
                   <button
